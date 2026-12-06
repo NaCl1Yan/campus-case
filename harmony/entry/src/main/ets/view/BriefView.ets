@@ -190,7 +190,7 @@ export struct BriefView {
         .scrollBar(BarState.Off)
         .align(Alignment.TopStart)
 
-        Text(this.accepted ? '回到校园地图' : '接下这桩案子')
+        Text(this.accepted ? '▶ 继续调查 · 进入校园地图' : '▶ 接下委托 · 开始调查')
           .width('100%')
           .height(46)
           .fontSize(15 * this.fs)

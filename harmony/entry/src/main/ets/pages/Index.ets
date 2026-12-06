@@ -824,7 +824,7 @@ struct Index {
               .backgroundColor(this.view === 'deduce' ? $r('app.color.brand_solid') : $r('app.color.chip_bg'))
               .borderRadius(12)
               .onClick(() => this.nav('deduce'))
-            Text(this.readyChip && this.mirror.stage !== Stage.FINISHED ? '去判断' : '判断')
+            Text(this.readyChip && this.mirror.stage !== Stage.FINISHED ? '✦ 去判断' : '判断')
               .fontSize(12.5 * this.fontScale)
               .fontWeight(FontWeight.Bold)
               .fontColor(this.readyChip && this.mirror.stage !== Stage.FINISHED

@@ -78,7 +78,7 @@ export struct SettingsView {
         .width('100%')
 
         Column({ space: 10 }) {
-          this.sectionTitle('画面基调 · APPEARANCE', '深浅色随时切换，对话窗与面板随主题联动')
+          this.sectionTitle('画面基调', '深浅色随时切换，对话窗与面板随主题联动')
           Row({ space: 8 }) {
             this.segment('跟随系统', 'follow', (v: string) => this.onThemeMode(v))
             this.segment('浅色 · 晴昼', 'light', (v: string) => this.onThemeMode(v))
@@ -94,7 +94,7 @@ export struct SettingsView {
         .alignItems(HorizontalAlign.Start)
 
         Row({ space: 8 }) {
-          this.sectionTitle('动画减弱 · MOTION', '关闭位移与脉冲特效，立即显示对话文本')
+          this.sectionTitle('动画减弱', '关闭位移与脉冲特效，立即显示对话文本')
           Blank()
           Toggle({ type: ToggleType.Switch, isOn: this.reduceMotion })
             .selectedColor($r('app.color.brand_solid'))
@@ -107,7 +107,7 @@ export struct SettingsView {
         .border({ width: 1, color: $r('app.color.vn_box_border') })
 
         Column({ space: 10 }) {
-          this.sectionTitle('字号缩放 · TEXT SIZE', '调节对话与界面字号（1.0 / 1.2 / 1.5）')
+          this.sectionTitle('字号缩放', '调节对话与界面字号（1.0 / 1.2 / 1.5）')
           Row({ space: 8 }) {
             ForEach([1, 1.2, 1.5], (value: number) => {
               Text(value === 1 ? '标准' : (value === 1.2 ? '大' : '特大'))

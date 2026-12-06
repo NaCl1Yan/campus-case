@@ -158,7 +158,7 @@ export struct ClueBoardView {
 
       if (this.conclusions.length > 0) {
         Column({ space: 3 }) {
-          Text('已成立的结论')
+          Text('✦ 已成立结论')
             .fontSize(11 * this.fs)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.success_text'))
@@ -247,7 +247,7 @@ export struct ClueBoardView {
       .translate({ x: this.shakeOffset })
 
       Row({ space: 8 }) {
-        Text(this.selected.length === 2 ? '连线' : `连线 (${this.selected.length}/2)`)
+        Text(this.selected.length === 2 ? '✦ 连线验证' : `连线 (${this.selected.length}/2)`)
           .fontSize(13.5 * this.fs)
           .fontWeight(FontWeight.Bold)
           .fontColor(this.selected.length === 2 ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
@@ -263,7 +263,20 @@ export struct ClueBoardView {
             this.onLink(this.selected[0], this.selected[1]);
             this.selected = [];
           })
-        Text('去验证 ›')
+        if (this.selected.length > 0) {
+          Text('清空')
+            .fontSize(12.5 * this.fs)
+            .fontColor($r('app.color.text_secondary'))
+            .height(46)
+            .padding({ left: 14, right: 14 })
+            .textAlign(TextAlign.Center)
+            .backgroundColor($r('app.color.surface_muted'))
+            .borderRadius(14)
+            .onClick(() => {
+              this.selected = [];
+            })
+        }
+        Text('进入推理 ›')
           .fontSize(13.5 * this.fs)
           .fontWeight(FontWeight.Bold)
           .fontColor(this.canDeduce ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))

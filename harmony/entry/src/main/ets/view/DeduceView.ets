@@ -246,7 +246,7 @@ export struct DeduceView {
                 .width('100%')
 
                 Row({ space: 8 }) {
-                  Button(this.pickedOf(card.id).length === 2 ? '提交' : `已选 ${this.pickedOf(card.id).length} / 2`)
+                  Button(this.pickedOf(card.id).length === 2 ? '✦ 呈递证物' : `已选 ${this.pickedOf(card.id).length} / 2`)
                     .height(36)
                     .layoutWeight(1)
                     .fontSize(12.5 * this.fs)
@@ -287,7 +287,7 @@ export struct DeduceView {
                   .fontColor($r('app.color.success_text'))
                   .lineHeight(19 * this.fs)
               } else {
-                Button('开始这一问')
+                Button('展开推演面板')
                   .height(36)
                   .fontSize(12.5 * this.fs)
                   .backgroundColor($r('app.color.brand_solid'))

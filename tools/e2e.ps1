@@ -74,6 +74,37 @@ function Find-Node($text, [int]$below) {
 
 
 # 场景页有两种热点视图：实景图钉 / 列表。图钉热区小，自动化统一走列表。
+
+# 成对连线：先清空选择，再依次点两张卡，确认按钮变成「✦ 连线验证」后点它
+function Has-Text($pattern) {
+    return [bool](Get-Nodes | Where-Object { $_.text -like $pattern })
+}
+
+function LinkPair($a, $b) {
+    # 最多三轮：每轮先清空，再点两张卡；只有出现带 ✦ 的按钮才算选满
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        if (Has-Text '清空') {
+            Tap '清空'
+            Start-Sleep -Milliseconds 900
+        }
+        Tap $a
+        Start-Sleep -Milliseconds 900
+        if (-not (Has-Text '*1/2*')) {
+            Tap $a
+            Start-Sleep -Milliseconds 900
+        }
+        Tap $b
+        Start-Sleep -Milliseconds 900
+        if (Has-Text '*✦ 连线验证*') {
+            Tap '✦ 连线验证'
+            Start-Sleep -Milliseconds 1200
+            return
+        }
+        Say ("  连线重试 {0}：{1} + {2}" -f $attempt, $a, $b) 'DarkYellow'
+    }
+    throw "连线失败：$a + $b"
+}
+
 function Hotspot($name) {
     $nodes = Get-Nodes
     $hasToggle = $nodes | Where-Object { $_.text -like '*热点一览*' -or $_.text -like '*实景定位*' }
@@ -152,20 +183,20 @@ function Escape-Ending {
     }
     # 简报页是全屏封面（无 HUD / 无底部 dock），先进入地图再继续后续步骤
     $nodes = Get-Nodes
-    if ($nodes | Where-Object { $_.text -like '*接下这桩案子*' }) {
-        Tap '接下这桩案子'
+    if ($nodes | Where-Object { $_.text -like '*接下委托*' }) {
+        Tap '接下委托'
         Start-Sleep 2
-    } elseif ($nodes | Where-Object { $_.text -like '*回到校园地图*' }) {
-        Tap '回到校园地图'
+    } elseif ($nodes | Where-Object { $_.text -like '*进入校园地图*' }) {
+        Tap '进入校园地图'
         Start-Sleep 2
     }
 }
 
 function Ensure-DefaultSettings {
     # 字号固定 1.0，避免大字号下卡片与固定按钮重叠导致误点
-    Tap '⋯ 更多'
+    Tap '⋯ 菜单'
     Start-Sleep 1
-    Tap '设置'
+    Tap '环境设置'
     Start-Sleep 1
     Tap '标准'
     Start-Sleep 1
@@ -174,9 +205,9 @@ function Ensure-DefaultSettings {
 }
 
 function Reset-Progress {
-    Tap '⋯ 更多'
+    Tap '⋯ 菜单'
     Start-Sleep 1
-    Tap '重来本局'
+    Tap '重开本局'
     Start-Sleep 1
     Tap '重开'
     Start-Sleep 2
@@ -190,9 +221,9 @@ function Scenario-Happy {
     Escape-Ending
     Ensure-DefaultSettings
     Reset-Progress
-    Expect '接下这桩案子' '回到简报页'
+    Expect '接下委托' '回到简报页'
 
-    Tap '接下这桩案子'
+    Tap '接下委托'
     Expect '第2阶段 · 勘探' '接案进入勘探'
 
     Tap '图书馆 · 旧报刊区'; Hotspot '值班表上的涂改'; Tap '‹ 返回'
@@ -219,22 +250,23 @@ function Scenario-Happy {
     Expect '已调查' '母带节点生效'
     Tap '‹ 返回'
     Expect '线索 6 / 6' '线索全收集'
-    Expect '动机线 3/3' '动机线就绪'
+    Expect '动机 3/3' '动机线就绪'
 
     Tap '线索板' 2400
-    Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '连线'
-    Hotspot '被剪掉的录音'; Tap '连线'
-    Hotspot '未寄出的道歉信'; Hotspot '校庆节目单草稿'; Tap '连线'
-    Expect '已成立的结论' '连线产出结论'
+    Start-Sleep 2
+    LinkPair '沾着白粉的钥匙卡' '值班表上的涂改'
+    LinkPair '值班表上的涂改' '被剪掉的录音'
+    LinkPair '未寄出的道歉信' '校庆节目单草稿'
+    Expect '已成立结论' '连线产出结论'
 
-    Tap '去验证'
-    Tap '开始这一问'
-    Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '提交'
-    Tap '开始这一问'
-    Hotspot '未寄出的道歉信'; Hotspot '校庆节目单草稿'; Tap '提交'
+    Tap '进入推理'
+    Tap '展开推演面板'
+    Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '呈递证物'
+    Tap '展开推演面板'
+    Hotspot '未寄出的道歉信'; Hotspot '校庆节目单草稿'; Tap '呈递证物'
     Expect '可推理' '两关通过'
 
-    Tap '去判断'
+    Tap '✦ 去判断'
     Tap '先私下对质，给对方一次开口的机会'
     Tap '确定'
     Expect '《七点钟声》' '进入结局 A'
@@ -252,7 +284,7 @@ function Scenario-Breach {
     Escape-Ending
     Ensure-DefaultSettings
     Reset-Progress
-    Tap '接下这桩案子'
+    Tap '接下委托'
     Tap '图书馆 · 旧报刊区'; Hotspot '值班表上的涂改'; Tap '‹ 返回'
     Tap '实验楼 · 器材室走廊'; Hotspot '撬开器材室'; Expect '已调查' '撬锁成功'
     Tap '‹ 返回'
@@ -265,14 +297,15 @@ function Scenario-Breach {
     Tap '旧钟楼 · 老播音间'; Expect '未解锁' '旧钟楼仍锁定'
 
     Tap '线索板' 2400
-    Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '连线'
-    Hotspot '被剪掉的录音'; Tap '连线'
+    Start-Sleep 2
+    LinkPair '沾着白粉的钥匙卡' '值班表上的涂改'
+    LinkPair '值班表上的涂改' '被剪掉的录音'
     $null = Get-Nodes | Where-Object { $_.text -eq '去验证' }
-    Tap '去验证'
-    Tap '开始这一问'; Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '提交'
+    Tap '进入推理'
+    Tap '展开推演面板'; Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '呈递证物'
     Expect '可推理' '行动线成立'
 
-    Tap '去判断'
+    Tap '✦ 去判断'
     Expect '证据链不完整' '私下对质灰显并给出原因'
     Shot 'e2e-breach-judge.jpeg'
     Tap '把证据交给纪律组，走流程'
@@ -300,9 +333,9 @@ function Scenario-Slots {
 
     Escape-Ending
     Expect '线索' '杀进程重启后仍能进游戏'
-    Tap '⋯ 更多'
+    Tap '⋯ 菜单'
     Start-Sleep 1
-    Tap '设置'
+    Tap '环境设置'
     Expect '动画减弱' '设置页可进'
     Tap '动画减弱'
     Start-Sleep 1

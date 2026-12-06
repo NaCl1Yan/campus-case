@@ -106,7 +106,7 @@ export struct HubView {
               .height(16)
               .fill($r('app.color.accent_sakura'))
               .borderRadius(2)
-            Text('校园地图')
+            Text('校园移动')
               .fontSize(20 * this.fs)
               .fontWeight(FontWeight.Bold)
               .fontColor($r('app.color.text_primary'))
