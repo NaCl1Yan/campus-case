@@ -13,7 +13,10 @@ export class JudgeOption {
   }
 }
 
-/** 最终判断（01 §FR-09）：不可用选项灰显并说明原因，提交前二次确认。 */
+/**
+ * 最终判断（01 §FR-09）：
+ * Galgame 关键剧情分歧抉择页——高对比磨砂分歧选项卡，锁定选项明确标出断裂的证据链原因。
+ */
 @Component
 export struct JudgeView {
   @Prop fs: number = 1;
@@ -25,8 +28,8 @@ export struct JudgeView {
 
   private confirm(id: string, label: string): void {
     this.getUIContext().showAlertDialog({
-      title: '确认最终判断',
-      message: `${label}\n\n这个判断不可撤销，提交后直接进入结局。`,
+      title: '确认最终抉择',
+      message: `${label}\n\n此决定不可撤销，提交后将直接进入对应结局。`,
       autoCancel: true,
       primaryButton: {
         value: '再想想',
@@ -43,61 +46,89 @@ export struct JudgeView {
 
   build() {
     Column({ space: 14 }) {
-      Column({ space: 4 }) {
+      Column({ space: 6 }) {
+        Text('关键抉择')
+          .fontSize(11 * this.fs)
+          .fontWeight(FontWeight.Bold)
+          .letterSpacing(1.8)
+          .fontColor($r('app.color.accent_sakura'))
         Text('最终判断')
-          .fontSize(22 * this.fs)
+          .fontSize(26 * this.fs)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.text_primary'))
-        Text(this.ready ? '你手里的证据已经能说完整一句话了——选一个处理方式。'
-          : '证据还不足以支撑一个判断：先回线索板补齐链条。')
-          .fontSize(12 * this.fs)
-          .lineHeight(19)
+        Text(this.ready ? '手中的证据已足以支撑真相——选择你的处理方式。'
+          : '证据尚不足以支撑判断：请先回到线索板与推理工坊补齐证据链。')
+          .fontSize(12.5 * this.fs)
+          .lineHeight(20 * this.fs)
           .fontColor(this.ready ? $r('app.color.text_secondary') : $r('app.color.danger_text'))
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
 
-      ForEach(this.options, (option: JudgeOption) => {
-        Column({ space: 6 }) {
-          Row({ space: 8 }) {
+      Blank()
+
+      Column({ space: 12 }) {
+        ForEach(this.options, (option: JudgeOption, idx: number) => {
+          Column({ space: 6 }) {
+            Row({ space: 10 }) {
+              Text(`选项 0${idx + 1}`)
+                .fontSize(10 * this.fs)
+                .fontWeight(FontWeight.Bold)
+                .letterSpacing(0.8)
+                .fontColor(option.available ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
+                .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                .backgroundColor(option.available
+                  ? (idx === 1 ? $r('app.color.accent_sakura') : $r('app.color.brand_solid'))
+                  : $r('app.color.chip_bg'))
+                .borderRadius(8)
+              Blank()
+              Text(option.available ? '✦ 可选择' : '🔒 未满足条件')
+                .fontSize(10.5 * this.fs)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(option.available ? $r('app.color.brand_text') : $r('app.color.text_tertiary'))
+            }
+            .width('100%')
+
             Text(option.label)
-              .fontSize(15 * this.fs)
-              .lineHeight(22)
+              .fontSize(15.5 * this.fs)
+              .fontWeight(FontWeight.Bold)
+              .lineHeight(23 * this.fs)
               .fontColor(option.available ? $r('app.color.text_primary') : $r('app.color.text_tertiary'))
-              .layoutWeight(1)
-            Text(option.available ? '可选' : '锁定')
-              .fontSize(10.5 * this.fs)
-              .fontColor(option.available ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
-              .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-              .backgroundColor(option.available ? $r('app.color.brand_solid') : $r('app.color.chip_bg'))
-              .borderRadius(8)
+              .width('100%')
+
+            if (!option.available) {
+              Text(option.reason)
+                .fontSize(11.5 * this.fs)
+                .fontColor($r('app.color.danger_text'))
+                .width('100%')
+            }
           }
           .width('100%')
-          .alignItems(VerticalAlign.Top)
-          if (!option.available) {
-            Text(option.reason)
-              .fontSize(11 * this.fs)
-              .fontColor($r('app.color.danger_text'))
-          }
-        }
-        .width('100%')
-        .padding(16)
-        .backgroundColor(option.available ? $r('app.color.surface') : $r('app.color.surface_muted'))
-        .borderRadius(16)
-        .border({ width: 1, color: option.available ? $r('app.color.brand_text') : $r('app.color.border') })
-        .opacity(option.available ? 1 : 0.9)
-        .onClick(() => {
-          if (option.available) {
-            this.confirm(option.id, option.label);
-          }
-        })
-      }, (option: JudgeOption) => `${option.id}:${option.available}`)
+          .padding(16)
+          .backgroundColor(option.available ? $r('app.color.vn_box_bg') : $r('app.color.surface_muted'))
+          .borderRadius(18)
+          .border({
+            width: option.available ? 1.8 : 1,
+            color: option.available
+              ? (idx === 1 ? $r('app.color.accent_sakura') : $r('app.color.brand_solid'))
+              : $r('app.color.border'),
+          })
+          .shadow({ radius: option.available ? 16 : 0, color: '#260F172A', offsetY: 4 })
+          .opacity(option.available ? 1 : 0.85)
+          .onClick(() => {
+            if (option.available) {
+              this.confirm(option.id, option.label);
+            }
+          })
+        }, (option: JudgeOption) => `${option.id}:${option.available}`)
+      }
+      .width('100%')
 
       Blank()
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 20, right: 20, top: 16, bottom: 12 })
+    .padding({ left: 16, right: 16, top: 14, bottom: 12 })
     .alignItems(HorizontalAlign.Start)
   }
 }

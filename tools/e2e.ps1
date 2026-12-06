@@ -72,6 +72,22 @@ function Find-Node($text, [int]$below) {
     return $nodes
 }
 
+
+# 场景页有两种热点视图：实景图钉 / 列表。图钉热区小，自动化统一走列表。
+function Hotspot($name) {
+    $nodes = Get-Nodes
+    $hasToggle = $nodes | Where-Object { $_.text -like '*热点一览*' -or $_.text -like '*实景定位*' }
+    if ($hasToggle) {
+        $inList = $nodes | Where-Object { $_.text -like '*实景定位*' }
+        if (-not $inList) {
+            Tap '☰ 热点一览'
+            Start-Sleep -Milliseconds 600
+        }
+    }
+    Tap $name
+    Start-Sleep -Milliseconds 900
+}
+
 function Tap($text, [int]$below = 0) {
     $nodes = Find-Node $text $below
     if (-not $nodes) {
@@ -126,6 +142,25 @@ function Restart-App {
     Start-Sleep 6
 }
 
+
+# 结局页是全屏 CG、没有 HUD；冷启动若落在结局页，先点「回主页」再走后续流程
+function Escape-Ending {
+    $nodes = Get-Nodes
+    if ($nodes | Where-Object { $_.text -eq '回主页' }) {
+        Tap '回主页'
+        Start-Sleep 2
+    }
+    # 简报页是全屏封面（无 HUD / 无底部 dock），先进入地图再继续后续步骤
+    $nodes = Get-Nodes
+    if ($nodes | Where-Object { $_.text -like '*接下这桩案子*' }) {
+        Tap '接下这桩案子'
+        Start-Sleep 2
+    } elseif ($nodes | Where-Object { $_.text -like '*回到校园地图*' }) {
+        Tap '回到校园地图'
+        Start-Sleep 2
+    }
+}
+
 function Ensure-DefaultSettings {
     # 字号固定 1.0，避免大字号下卡片与固定按钮重叠导致误点
     Tap '⋯ 更多'
@@ -152,44 +187,51 @@ function Reset-Progress {
 function Scenario-Happy {
     Say "`n=== 主线（行动线 + 动机线都成立 → E-A《七点钟声》）===" 'Cyan'
     Restart-App
+    Escape-Ending
     Ensure-DefaultSettings
     Reset-Progress
-    Expect '第1阶段 · 简报' '回到简报页'
+    Expect '接下这桩案子' '回到简报页'
 
     Tap '接下这桩案子'
     Expect '第2阶段 · 勘探' '接案进入勘探'
 
-    Tap '图书馆 · 旧报刊区'; Tap '值班表上的涂改'; Tap '‹ 返回'
+    Tap '图书馆 · 旧报刊区'; Hotspot '值班表上的涂改'; Tap '‹ 返回'
     Expect '线索 1 / 6' '拿到 C2'
 
-    Tap '实验楼 · 器材室走廊'; Tap '器材室的取用登记'; Tap '‹ 返回'
+    Tap '实验楼 · 器材室走廊'; Hotspot '器材室的取用登记'; Tap '‹ 返回'
     Expect '线索 2 / 6' '拿到 C1'
 
     Tap '学生会办公室 · 广播站'
-    Tap '内部群里的删除消息'
-    Tap '被剪掉的录音'
-    Tap '校庆节目单草稿'
-    Tap '把线索摊开'
+    Hotspot '内部群里的删除消息'
+    Hotspot '被剪掉的录音'
+    Hotspot '校庆节目单草稿'
+    Hotspot '把线索摊开'
     Tap '‹ 返回'
     Expect '第3阶段 · 验证' '进入验证阶段'
     Expect '线索 5 / 6' '拿到 C4/C3/C6'
 
-    Tap '图书馆 · 旧报刊区'; Tap '未寄出的道歉信'; Tap '‹ 返回'
-    Tap '旧钟楼 · 老播音间'; Tap '老播音间的母带'; Tap '‹ 返回'
+    Tap '图书馆 · 旧报刊区'; Hotspot '未寄出的道歉信'; Tap '‹ 返回'
+    Tap '旧钟楼 · 老播音间'; Hotspot '老播音间的母带'
+    $tape = Get-Nodes | Where-Object { $_.text -like '*已调查*' }
+    if (-not $tape) {
+      Hotspot '老播音间的母带'
+    }
+    Expect '已调查' '母带节点生效'
+    Tap '‹ 返回'
     Expect '线索 6 / 6' '线索全收集'
     Expect '动机线 3/3' '动机线就绪'
 
     Tap '线索板' 2400
-    Tap '沾着白粉的钥匙卡'; Tap '值班表上的涂改'; Tap '连线'
-    Tap '被剪掉的录音'; Tap '连线'
-    Tap '未寄出的道歉信'; Tap '校庆节目单草稿'; Tap '连线'
+    Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '连线'
+    Hotspot '被剪掉的录音'; Tap '连线'
+    Hotspot '未寄出的道歉信'; Hotspot '校庆节目单草稿'; Tap '连线'
     Expect '已成立的结论' '连线产出结论'
 
     Tap '去验证'
     Tap '开始这一问'
-    Tap '沾着白粉的钥匙卡'; Tap '值班表上的涂改'; Tap '提交'
+    Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '提交'
     Tap '开始这一问'
-    Tap '未寄出的道歉信'; Tap '校庆节目单草稿'; Tap '提交'
+    Hotspot '未寄出的道歉信'; Hotspot '校庆节目单草稿'; Tap '提交'
     Expect '可推理' '两关通过'
 
     Tap '去判断'
@@ -198,9 +240,7 @@ function Scenario-Happy {
     Expect '《七点钟声》' '进入结局 A'
     Shot 'e2e-happy-ending.jpeg'
 
-    Tap '⋯ 更多'
-    Start-Sleep 1
-    Tap '收集册'
+    Tap '结局鉴赏'
     Start-Sleep 1
     Expect '已解锁' '收集册点亮'
     Shot 'e2e-happy-gallery.jpeg'
@@ -209,26 +249,27 @@ function Scenario-Happy {
 function Scenario-Breach {
     Say "`n=== 撬锁分支（动机线断裂 → 私下对质应灰显）===" 'Cyan'
     Restart-App
+    Escape-Ending
     Ensure-DefaultSettings
     Reset-Progress
     Tap '接下这桩案子'
-    Tap '图书馆 · 旧报刊区'; Tap '值班表上的涂改'; Tap '‹ 返回'
-    Tap '实验楼 · 器材室走廊'; Tap '撬开器材室'; Expect '已调查' '撬锁成功'
+    Tap '图书馆 · 旧报刊区'; Hotspot '值班表上的涂改'; Tap '‹ 返回'
+    Tap '实验楼 · 器材室走廊'; Hotspot '撬开器材室'; Expect '已调查' '撬锁成功'
     Tap '‹ 返回'
     Tap '学生会办公室 · 广播站'; Expect '已封锁' '群消息被永久关闭'
     Shot 'e2e-breach-closed.jpeg'
 
-    Tap '被剪掉的录音'; Tap '校庆节目单草稿'; Tap '把线索摊开'; Tap '‹ 返回'
+    Hotspot '被剪掉的录音'; Hotspot '校庆节目单草稿'; Hotspot '把线索摊开'; Tap '‹ 返回'
     Tap '图书馆 · 旧报刊区'; Expect '未解锁' '道歉信节点锁死'
     Tap '‹ 返回'
     Tap '旧钟楼 · 老播音间'; Expect '未解锁' '旧钟楼仍锁定'
 
     Tap '线索板' 2400
-    Tap '沾着白粉的钥匙卡'; Tap '值班表上的涂改'; Tap '连线'
-    Tap '被剪掉的录音'; Tap '连线'
+    Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '连线'
+    Hotspot '被剪掉的录音'; Tap '连线'
     $null = Get-Nodes | Where-Object { $_.text -eq '去验证' }
     Tap '去验证'
-    Tap '开始这一问'; Tap '沾着白粉的钥匙卡'; Tap '值班表上的涂改'; Tap '提交'
+    Tap '开始这一问'; Tap '沾着白粉的钥匙卡'; Hotspot '值班表上的涂改'; Tap '提交'
     Expect '可推理' '行动线成立'
 
     Tap '去判断'
@@ -243,6 +284,7 @@ function Scenario-Breach {
 function Scenario-Slots {
     Say "`n=== 存档 / 读档 / 杀进程恢复 ===" 'Cyan'
     Restart-App
+    Escape-Ending
     Ensure-DefaultSettings
     Tap '存档'
     Expect '自动存档' '打开存档页'
@@ -255,6 +297,8 @@ function Scenario-Slots {
     EnsureNot '自动存档在每次调查后更新' '读档后已离开存档页'
 
     Restart-App
+
+    Escape-Ending
     Expect '线索' '杀进程重启后仍能进游戏'
     Tap '⋯ 更多'
     Start-Sleep 1

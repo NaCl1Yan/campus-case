@@ -55,13 +55,16 @@ $hdc = 'D:\huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe'
 
 ![演示录屏](docs/demo/demo.gif)
 
-| 校园地图（浅色） | 线索板（浅色） | 设置（浅色） |
+| 校园地图（浅色） | 场景探索（浅色） | 线索板 |
 | --- | --- | --- |
-| ![地图](docs/screenshots/12-new-hub-light.jpeg) | ![线索板](docs/screenshots/15-new-board-light.jpeg) | ![设置](docs/screenshots/14-new-settings-light.jpeg) |
-| **底部导航 + 更多菜单** | **线索板（深色）** | **结局（深色）** |
-| ![导航](docs/screenshots/17-nav-hub.jpeg) ![更多](docs/screenshots/18-more-menu.jpeg) | ![深色线索板](docs/screenshots/16-new-board-dark.jpeg) | ![结局](docs/screenshots/03-ending.jpeg) |
+| ![地图](docs/screenshots/30-gemini-hub.jpeg) | ![场景](docs/screenshots/31-gemini-scene.jpeg) | ![线索板](docs/screenshots/32-gemini-board.jpeg) |
+| **系统菜单** | **地图（深色）** | **场景（深色）** |
+| ![菜单](docs/screenshots/33-gemini-menu.jpeg) | ![深色地图](docs/screenshots/34-gemini-hub-dark.jpeg) | ![深色场景](docs/screenshots/35-gemini-scene-dark.jpeg) |
 
 更多截图见 `docs/screenshots/`（含大字号、分支证据、单测结果与旧版界面）。
+
+> **美术素材来源**：界面插画（4 张场景底图 + 2 张结局 CG）为 **AI 生成**，仅用于课程作业演示；
+> 素材清单、生成方式、替换方法与使用限制见 [docs/05-美术素材说明](docs/05-美术素材说明.md)。
 
 ## 5. 测试
 

@@ -19,13 +19,8 @@ export class ProveCard {
 }
 
 /**
- * 推理工坊（01 §FR-08）：每题选两条线索提交，错不惩罚、提示逐级解锁。
- *
- * 交互约定：
- * - 两道题可以**同时展开**，各自两列线索网格；
- * - 每题的选择独立；
- * - 提示**累积展示**：点了 2 次就把「提示 1」和「提示 2」同时列出来，不是只显示最后一条；
- * - 提交反馈与提示分开显示，互不覆盖。
+ * 推理工坊（01 §FR-08）：
+ * 悬疑 ADV「逻辑推演 / 证据呈递」界面——两道推演可同时展开，提供双证据槽位、累计提示便签与即时反馈。
  */
 @Component
 export struct DeduceView {
@@ -37,17 +32,13 @@ export struct DeduceView {
   @State activeIds: string[] = [];
   @State pickedCardIds: string[] = [];
   @State pickedLists: string[][] = [];
-  // 每题已解锁到第几条提示
   @State hintCardIds: string[] = [];
   @State hintLevels: number[] = [];
-  // 每题最近一次提交的反馈
   @State feedbackCardIds: string[] = [];
   @State feedbackTexts: string[] = [];
 
   onSubmit: (stageId: string, picked: string[]) => void = () => {
   };
-
-  // ---------------------------------------------------------------- 展开 / 选择
 
   private isActive(cardId: string): boolean {
     return this.activeIds.includes(cardId);
@@ -90,8 +81,6 @@ export struct DeduceView {
     }
     this.setPicked(cardId, current.concat([clueId]));
   }
-
-  // ---------------------------------------------------------------- 提示 / 反馈
 
   private levelOf(cardId: string): number {
     const i = this.hintCardIds.indexOf(cardId);
@@ -143,48 +132,93 @@ export struct DeduceView {
   }
 
   build() {
-    Column({ space: 12 }) {
+    Column({ space: 10 }) {
       Row({ space: 8 }) {
-        Column({ space: 3 }) {
-          Text('推理工坊')
-            .fontSize(22 * this.fs)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_primary'))
-          Text('两题可同时展开；提示会累计显示，点几次留几条')
-            .fontSize(11.5 * this.fs)
-            .fontColor($r('app.color.text_tertiary'))
+        Row({ space: 6 }) {
+          Rect()
+            .width(3)
+            .height(16)
+            .fill($r('app.color.accent_cyan'))
+            .borderRadius(2)
+          Column({ space: 1 }) {
+            Text('推理工坊')
+              .fontSize(18 * this.fs)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text_primary'))
+            Text('呈递两条关键证物，失误不惩罚，提示可逐条展开')
+              .fontSize(11 * this.fs)
+              .fontColor($r('app.color.text_secondary'))
+          }
+          .alignItems(HorizontalAlign.Start)
         }
-        .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
-        Text(`${this.cards.filter((c: ProveCard) => c.passed).length} / ${this.cards.length} 已通过`)
-          .fontSize(11.5 * this.fs)
+
+        Text(`${this.cards.filter((c: ProveCard) => c.passed).length} / ${this.cards.length} 通过`)
+          .fontSize(11 * this.fs)
+          .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.brand_text'))
-          .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-          .backgroundColor($r('app.color.chip_bg'))
+          .padding({ left: 9, right: 9, top: 5, bottom: 5 })
+          .backgroundColor($r('app.color.vn_hud_bg'))
           .borderRadius(10)
+          .border({ width: 1, color: $r('app.color.vn_box_border') })
       }
       .width('100%')
 
       List({ space: 12 }) {
-        ForEach(this.cards, (card: ProveCard) => {
+        ForEach(this.cards, (card: ProveCard, idx: number) => {
           ListItem() {
             Column({ space: 10 }) {
-              Row() {
+              Row({ space: 8 }) {
+                Text(`0${idx + 1}`)
+                  .fontSize(10.5 * this.fs)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor($r('app.color.on_brand'))
+                  .padding({ left: 7, right: 7, top: 3, bottom: 3 })
+                  .backgroundColor(card.passed ? $r('app.color.success_solid') : $r('app.color.brand_solid'))
+                  .borderRadius(7)
                 Text(card.question)
                   .fontSize(14.5 * this.fs)
-                  .fontWeight(FontWeight.Medium)
+                  .fontWeight(FontWeight.Bold)
                   .fontColor($r('app.color.text_primary'))
                   .layoutWeight(1)
-                Text(card.passed ? '已通过' : '待验证')
+                Text(card.passed ? '✓ 已成立' : '待呈递')
                   .fontSize(10.5 * this.fs)
-                  .fontColor(card.passed ? $r('app.color.on_brand') : $r('app.color.brand_text'))
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(card.passed ? $r('app.color.success_text') : $r('app.color.accent_sakura'))
                   .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-                  .backgroundColor(card.passed ? $r('app.color.success_solid') : $r('app.color.chip_bg'))
+                  .backgroundColor(card.passed ? $r('app.color.success_soft') : $r('app.color.accent_sakura_soft'))
                   .borderRadius(8)
               }
               .width('100%')
+              .alignItems(VerticalAlign.Top)
 
               if (this.isActive(card.id) && !card.passed) {
+                // 证据槽位预览条
+                Row({ space: 8 }) {
+                  ForEach([0, 1], (slotIdx: number) => {
+                    Text(this.pickedOf(card.id).length > slotIdx
+                      ? this.clueName(this.pickedOf(card.id)[slotIdx]) : `证物槽 ${slotIdx + 1}`)
+                      .fontSize(11.5 * this.fs)
+                      .fontWeight(FontWeight.Medium)
+                      .fontColor(this.pickedOf(card.id).length > slotIdx
+                        ? $r('app.color.brand_text') : $r('app.color.text_tertiary'))
+                      .layoutWeight(1)
+                      .height(32)
+                      .textAlign(TextAlign.Center)
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      .backgroundColor($r('app.color.surface_alt'))
+                      .borderRadius(10)
+                      .border({
+                        width: 1,
+                        style: this.pickedOf(card.id).length > slotIdx ? BorderStyle.Solid : BorderStyle.Dashed,
+                        color: this.pickedOf(card.id).length > slotIdx
+                          ? $r('app.color.brand_solid') : $r('app.color.border_strong'),
+                      })
+                  }, (slotIdx: number) => `${card.id}:slot:${slotIdx}`)
+                }
+                .width('100%')
+
                 Grid() {
                   ForEach(card.pool, (clueId: string) => {
                     GridItem() {
@@ -199,7 +233,8 @@ export struct DeduceView {
                         .width('100%')
                         .height(38)
                         .textAlign(TextAlign.Center)
-                        .borderRadius(12)
+                        .padding({ left: 6, right: 6 })
+                        .borderRadius(11)
                         .onClick(() => this.toggleClue(card.id, clueId))
                     }
                   }, (clueId: string) => `${card.id}:${clueId}`)
@@ -213,6 +248,7 @@ export struct DeduceView {
                 Row({ space: 8 }) {
                   Button(this.pickedOf(card.id).length === 2 ? '提交' : `已选 ${this.pickedOf(card.id).length} / 2`)
                     .height(36)
+                    .layoutWeight(1)
                     .fontSize(12.5 * this.fs)
                     .fontColor(this.pickedOf(card.id).length === 2
                       ? $r('app.color.on_brand') : $r('app.color.text_tertiary'))
@@ -222,14 +258,14 @@ export struct DeduceView {
                     .enabled(this.pickedOf(card.id).length === 2)
                     .onClick(() => {
                       this.onSubmit(card.id, this.pickedOf(card.id));
-                      this.setFeedback(card.id, '已记录，看看结论对不对。');
+                      this.setFeedback(card.id, '已呈递，请核对上方提示与证据链状态。');
                     })
                   Button('提示')
                     .height(36)
-                    .fontSize(12.5 * this.fs)
-                    .backgroundColor($r('app.color.chip_bg'))
+                    .fontSize(12 * this.fs)
+                    .backgroundColor($r('app.color.accent_sakura_soft'))
                     .fontColor(this.levelOf(card.id) >= card.hints.length
-                      ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
+                      ? $r('app.color.text_tertiary') : $r('app.color.danger_text'))
                     .borderRadius(10)
                     .enabled(this.levelOf(card.id) < card.hints.length)
                     .onClick(() => {
@@ -238,7 +274,7 @@ export struct DeduceView {
                     })
                   Button('收起')
                     .height(36)
-                    .fontSize(12.5 * this.fs)
+                    .fontSize(12 * this.fs)
                     .backgroundColor($r('app.color.chip_bg'))
                     .fontColor($r('app.color.text_secondary'))
                     .borderRadius(10)
@@ -246,16 +282,16 @@ export struct DeduceView {
                 }
                 .width('100%')
               } else if (card.passed) {
-                Text(`结论：${card.answerHint}`)
+                Text(`✦ 结论成立：${card.answerHint}`)
                   .fontSize(12 * this.fs)
                   .fontColor($r('app.color.success_text'))
-                  .lineHeight(19)
+                  .lineHeight(19 * this.fs)
               } else {
                 Button('开始这一问')
                   .height(36)
                   .fontSize(12.5 * this.fs)
-                  .backgroundColor($r('app.color.chip_bg'))
-                  .fontColor($r('app.color.brand_text'))
+                  .backgroundColor($r('app.color.brand_solid'))
+                  .fontColor($r('app.color.on_brand'))
                   .borderRadius(10)
                   .onClick(() => {
                     this.toggleOpen(card.id);
@@ -264,20 +300,19 @@ export struct DeduceView {
                   })
               }
 
-              // 已解锁的提示逐条列出（累积，不覆盖）
               if (this.revealedHints(card).length > 0) {
                 Column({ space: 4 }) {
                   ForEach(this.revealedHints(card), (hint: string, index: number) => {
                     Text(`提示 ${index + 1}/${card.hints.length}：${hint}`)
                       .fontSize(11.5 * this.fs)
-                      .lineHeight(18)
+                      .lineHeight(18 * this.fs)
                       .width('100%')
                       .fontColor($r('app.color.text_body'))
                   }, (hint: string, index: number) => `${card.id}:${index}`)
                 }
                 .width('100%')
                 .padding({ left: 10, right: 10, top: 8, bottom: 8 })
-                .backgroundColor($r('app.color.surface_alt'))
+                .backgroundColor($r('app.color.warm_soft'))
                 .borderRadius(10)
                 .alignItems(HorizontalAlign.Start)
               }
@@ -293,10 +328,10 @@ export struct DeduceView {
               }
             }
             .width('100%')
-            .padding(15)
-            .backgroundColor($r('app.color.surface'))
-            .borderRadius(16)
-            .border({ width: 1, color: $r('app.color.border') })
+            .padding(14)
+            .backgroundColor($r('app.color.vn_box_bg'))
+            .borderRadius(18)
+            .border({ width: 1.2, color: card.passed ? $r('app.color.success_solid') : $r('app.color.vn_box_border') })
           }
         }, (card: ProveCard) => `${card.id}:${card.passed}:${this.levelOf(card.id)}`)
       }
@@ -306,7 +341,7 @@ export struct DeduceView {
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 16, right: 16, top: 12, bottom: 8 })
+    .padding({ left: 14, right: 14, top: 6, bottom: 6 })
     .alignItems(HorizontalAlign.Start)
   }
 }

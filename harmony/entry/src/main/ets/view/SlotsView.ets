@@ -13,7 +13,10 @@ export class SlotRow {
   }
 }
 
-/** 存档/读档/重开（01 §FR-13）：自动槽 + 3 手动槽，覆盖与删除都要确认。 */
+/**
+ * 存档/读档/重开（01 §FR-13）：
+ * Galgame「SAVE / LOAD 书签档案」界面——自动槽 + 3 手动书签槽，覆盖与删除二次确认。
+ */
 @Component
 export struct SlotsView {
   @Prop fs: number = 1;
@@ -64,32 +67,46 @@ export struct SlotsView {
   }
 
   build() {
-    Column({ space: 12 }) {
-      Column({ space: 3 }) {
-        Text('存档')
-          .fontSize(22 * this.fs)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-        Text('自动槽每次调查后更新；手动槽用于回滚到某个时刻')
-          .fontSize(11.5 * this.fs)
-          .fontColor($r('app.color.text_tertiary'))
+    Column({ space: 10 }) {
+      Row({ space: 6 }) {
+        Rect()
+          .width(3)
+          .height(16)
+          .fill($r('app.color.brand_solid'))
+          .borderRadius(2)
+        Column({ space: 2 }) {
+          Text('档案读写')
+            .fontSize(19 * this.fs)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+          Text('自动存档在每次调查后更新；手动存档槽 01–03 用于回溯')
+            .fontSize(11 * this.fs)
+            .fontColor($r('app.color.text_secondary'))
+        }
+        .alignItems(HorizontalAlign.Start)
       }
       .width('100%')
-      .alignItems(HorizontalAlign.Start)
 
       List({ space: 10 }) {
         ForEach(this.rows, (row: SlotRow) => {
           ListItem() {
-            Column({ space: 8 }) {
-              Row() {
+            Column({ space: 10 }) {
+              Row({ space: 8 }) {
+                Text(row.slotId === 0 ? '自动' : `0${row.slotId}`)
+                  .fontSize(10.5 * this.fs)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(row.slotId === 0 ? $r('app.color.on_brand') : $r('app.color.brand_text'))
+                  .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                  .backgroundColor(row.slotId === 0 ? $r('app.color.accent_cyan') : $r('app.color.chip_bg'))
+                  .borderRadius(7)
                 Text(row.title)
-                  .fontSize(14 * this.fs)
-                  .fontWeight(FontWeight.Medium)
+                  .fontSize(14.5 * this.fs)
+                  .fontWeight(FontWeight.Bold)
                   .fontColor($r('app.color.text_primary'))
                 Blank()
                 Text(row.empty ? '空' : row.detail)
                   .fontSize(11 * this.fs)
-                  .fontColor(row.empty ? $r('app.color.text_tertiary') : $r('app.color.text_body'))
+                  .fontColor(row.empty ? $r('app.color.text_tertiary') : $r('app.color.brand_text'))
               }
               .width('100%')
 
@@ -97,7 +114,7 @@ export struct SlotsView {
                 if (row.slotId > 0) {
                   Button(row.empty ? '存档' : '覆盖')
                     .height(34)
-                    .fontSize(12 * this.fs)
+                    .fontSize(11.5 * this.fs)
                     .backgroundColor($r('app.color.chip_bg'))
                     .fontColor($r('app.color.brand_text'))
                     .borderRadius(10)
@@ -112,16 +129,17 @@ export struct SlotsView {
                 }
                 Button('读取')
                   .height(34)
-                  .fontSize(12 * this.fs)
+                  .fontSize(11.5 * this.fs)
                   .backgroundColor($r('app.color.brand_solid'))
+                  .fontColor($r('app.color.on_brand'))
                   .borderRadius(10)
                   .enabled(!row.empty)
                   .onClick(() => this.onLoad(row.slotId))
                 if (!row.empty) {
                   Button('删除')
                     .height(34)
-                    .fontSize(12 * this.fs)
-                    .backgroundColor($r('app.color.chip_bg'))
+                    .fontSize(11.5 * this.fs)
+                    .backgroundColor($r('app.color.accent_sakura_soft'))
                     .fontColor($r('app.color.danger_text'))
                     .borderRadius(10)
                     .onClick(() => this.confirmDelete(row.slotId, row.title))
@@ -130,28 +148,30 @@ export struct SlotsView {
               .width('100%')
             }
             .width('100%')
-            .padding(15)
-            .backgroundColor($r('app.color.surface'))
-            .borderRadius(16)
-            .border({ width: 1, color: $r('app.color.border') })
+            .padding(14)
+            .backgroundColor($r('app.color.vn_box_bg'))
+            .borderRadius(18)
+            .border({ width: 1, color: $r('app.color.vn_box_border') })
           }
         }, (row: SlotRow) => `${row.slotId}:${row.empty}:${row.detail}`)
       }
       .layoutWeight(1)
       .width('100%')
+      .scrollBar(BarState.Off)
 
-      Button('重开本局（清空进度）')
+      Button('重开本局（清空当前进度）')
         .width('100%')
         .height(44)
-        .fontSize(14 * this.fs)
-        .backgroundColor($r('app.color.surface'))
+        .fontSize(13.5 * this.fs)
+        .backgroundColor($r('app.color.vn_box_bg'))
         .fontColor($r('app.color.danger_text'))
+        .borderRadius(14)
         .border({ width: 1, color: $r('app.color.danger_soft_border') })
         .onClick(() => this.onRestart())
     }
     .width('100%')
     .height('100%')
-    .padding({ left: 16, right: 16, top: 12, bottom: 8 })
+    .padding({ left: 14, right: 14, top: 8, bottom: 8 })
     .alignItems(HorizontalAlign.Start)
   }
 }

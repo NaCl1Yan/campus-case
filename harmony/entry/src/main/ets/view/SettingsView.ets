@@ -1,4 +1,4 @@
-/** 设置页（01 §FR-15）：外观（深色模式）、动画减弱、字号缩放、清空进度、关于。 */
+/** 设置页（01 §FR-15）：Galgame「CONFIG 环境设置」风格。 */
 @Component
 export struct SettingsView {
   @Prop fs: number = 1;
@@ -36,21 +36,22 @@ export struct SettingsView {
     Column({ space: 2 }) {
       Text(text)
         .fontSize(14 * this.fs)
-        .fontWeight(FontWeight.Medium)
+        .fontWeight(FontWeight.Bold)
         .fontColor($r('app.color.text_primary'))
       if (desc.length > 0) {
         Text(desc)
           .fontSize(11 * this.fs)
-          .fontColor($r('app.color.text_tertiary'))
+          .fontColor($r('app.color.text_secondary'))
       }
     }
     .alignItems(HorizontalAlign.Start)
   }
 
   @Builder
-  segment(label: string, value: string, current: string, action: (v: string) => void) {
+  segment(label: string, value: string, action: (v: string) => void) {
     Text(label)
       .fontSize(12.5 * this.fs)
+      .fontWeight(this.themeMode === value ? FontWeight.Bold : FontWeight.Normal)
       .fontColor(this.themeMode === value ? $r('app.color.on_brand') : $r('app.color.brand_text'))
       .layoutWeight(1)
       .height(34)
@@ -63,36 +64,37 @@ export struct SettingsView {
   build() {
     Scroll() {
       Column({ space: 12 }) {
-        Text('设置')
-          .fontSize(22 * this.fs)
-          .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_primary'))
-          .width('100%')
+        Row({ space: 6 }) {
+          Rect()
+            .width(3)
+            .height(16)
+            .fill($r('app.color.brand_solid'))
+            .borderRadius(2)
+          Text('系统设置')
+            .fontSize(19 * this.fs)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.text_primary'))
+        }
+        .width('100%')
 
-        // 外观：深色模式（跟随系统 / 浅色 / 深色）
         Column({ space: 10 }) {
+          this.sectionTitle('画面基调 · APPEARANCE', '深浅色随时切换，对话窗与面板随主题联动')
           Row({ space: 8 }) {
-            this.sectionTitle('外观', '深浅色随时切换，界面配色随主题走')
-            Blank()
-          }
-          .width('100%')
-
-          Row({ space: 8 }) {
-            this.segment('跟随系统', 'follow', this.themeMode, (v: string) => this.onThemeMode(v))
-            this.segment('浅色', 'light', this.themeMode, (v: string) => this.onThemeMode(v))
-            this.segment('深色', 'dark', this.themeMode, (v: string) => this.onThemeMode(v))
+            this.segment('跟随系统', 'follow', (v: string) => this.onThemeMode(v))
+            this.segment('浅色 · 晴昼', 'light', (v: string) => this.onThemeMode(v))
+            this.segment('深色 · 夜幕', 'dark', (v: string) => this.onThemeMode(v))
           }
           .width('100%')
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.surface'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor($r('app.color.vn_box_bg'))
+        .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.vn_box_border') })
+        .alignItems(HorizontalAlign.Start)
 
-        // 动画
         Row({ space: 8 }) {
-          this.sectionTitle('动画减弱', '关掉位移与抖动，只保留淡入（无障碍）')
+          this.sectionTitle('动画减弱 · MOTION', '关闭位移与脉冲特效，立即显示对话文本')
           Blank()
           Toggle({ type: ToggleType.Switch, isOn: this.reduceMotion })
             .selectedColor($r('app.color.brand_solid'))
@@ -100,17 +102,17 @@ export struct SettingsView {
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.surface'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor($r('app.color.vn_box_bg'))
+        .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.vn_box_border') })
 
-        // 字号
         Column({ space: 10 }) {
-          this.sectionTitle('字号缩放', '影响界面文字大小（1.0 / 1.2 / 1.5）')
+          this.sectionTitle('字号缩放 · TEXT SIZE', '调节对话与界面字号（1.0 / 1.2 / 1.5）')
           Row({ space: 8 }) {
             ForEach([1, 1.2, 1.5], (value: number) => {
               Text(value === 1 ? '标准' : (value === 1.2 ? '大' : '特大'))
                 .fontSize(12.5 * this.fs)
+                .fontWeight(this.fontScale === value ? FontWeight.Bold : FontWeight.Normal)
                 .fontColor(this.fontScale === value ? $r('app.color.on_brand') : $r('app.color.brand_text'))
                 .layoutWeight(1)
                 .height(34)
@@ -124,16 +126,15 @@ export struct SettingsView {
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.surface'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor($r('app.color.vn_box_bg'))
+        .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.vn_box_border') })
         .alignItems(HorizontalAlign.Start)
 
-        // 关于
         Column({ space: 6 }) {
-          Text('关于')
-            .fontSize(14 * this.fs)
-            .fontWeight(FontWeight.Medium)
+          Text('引擎与数据')
+            .fontSize(13 * this.fs)
+            .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.text_primary'))
           Text(`内容版本 v${this.contentVersion} · 内容校验：${this.validationText}`)
             .fontSize(12 * this.fs)
@@ -141,22 +142,22 @@ export struct SettingsView {
           Text(`本次进度来源：${this.restoredLabel()}`)
             .fontSize(12 * this.fs)
             .fontColor($r('app.color.text_secondary'))
-          Text('《钟楼七点》· 鸿蒙课程作业 · 纯离线，不联网')
+          Text('纯离线单机运行 · 不请求任何网络或系统权限')
             .fontSize(12 * this.fs)
             .fontColor($r('app.color.text_secondary'))
         }
         .width('100%')
         .padding(14)
-        .backgroundColor($r('app.color.surface'))
-        .borderRadius(16)
-        .border({ width: 1, color: $r('app.color.border') })
+        .backgroundColor($r('app.color.vn_box_bg'))
+        .borderRadius(18)
+        .border({ width: 1, color: $r('app.color.vn_box_border') })
         .alignItems(HorizontalAlign.Start)
 
         Button('清空本局进度（保留存档槽）')
           .width('100%')
           .height(46)
           .fontSize(14 * this.fs)
-          .backgroundColor($r('app.color.surface'))
+          .backgroundColor($r('app.color.vn_box_bg'))
           .fontColor($r('app.color.danger_text'))
           .borderRadius(14)
           .border({ width: 1, color: $r('app.color.danger_soft_border') })
@@ -165,7 +166,7 @@ export struct SettingsView {
         Blank().height(8)
       }
       .width('100%')
-      .padding({ left: 16, right: 16, top: 14, bottom: 16 })
+      .padding({ left: 14, right: 14, top: 8, bottom: 16 })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')

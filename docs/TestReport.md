@@ -16,9 +16,9 @@
 | --- | --- | --- | --- |
 | 1 | `python tools/preflight.py` | 配置语法、鸿蒙必填字段与 srcEntry、资源引用、页面清单、ArkTS 符号、ArkTS 导入、fixtures 生成物、Python 工具 | ✅ PASS 8 / WARN 0 / FAIL 0 |
 | 2 | `python tools/validate.py` | 内容引用完整性、规模下限、可达性 BFS（两个结局均可达成）、分支互斥、42 条判定用例 | ✅ 44 项通过（内容 + 42 用例） |
-| 3 | `powershell -File tools/build-harmony.ps1` | 主模块 `CompileArkTS` + 测试模块 `OhosTestCompileArkTS` | ✅ 双模块 BUILD SUCCESSFUL，`RESULT: PASS` |
+| 3 | `powershell -File tools/build-harmony.ps1` | 主模块 `CompileArkTS` + 测试模块 `OhosTestCompileArkTS` | ✅ 双模块 BUILD SUCCESSFUL，`RESULT: PASS`（接入美术后 HAP 5.4 MB） |
 | 4 | `tools/sync-case.ps1 -Check` | 两处内容副本（main rawfile / ohosTest rawfile）与 `shared/case` 哈希一致 | ✅ ACK |
-| 5 | `tools/e2e.ps1 -Scenario all` | 三条演示链路 24 项断言（需模拟器在线） | ✅ 24/24 |
+| 5 | `tools/e2e.ps1 -Scenario all` | 三条演示链路 25 项断言（需模拟器在线） | ✅ 25/25 |
 | 6 | 迁移回归（2026-11-17）：`E:\campus-case` 原地构建 + 重装 + `e2e -Scenario all` | 路径迁移后工程与玩法链路未被破坏 | ✅ 双模块 PASS + 24/24 |
 | 7 | `aa test -m entry_test -s unittest OpenHarmonyTestRunner`（2026-11-17） | Hypium 22 个 `it`（Engine 14 + Fixtures 8，覆盖 42 条 fixture） | ✅ Tests run: 22, Failure: 0, Error: 0, Pass: 22（`docs/evidence/hypium-aa-test.log`） |
 | 8 | DevEco **Run 'All Tests in 'test''**（2026-11-17 20:17） | 同一套 Hypium 用例，走 IDE 链路（含 TestAbility 宿主） | ✅ 测试已通过：22 / 22，耗时 154 ms（截图 `docs/screenshots/hypium-run-22.png`） |
@@ -114,6 +114,8 @@
 | 大字号可达性 | 1.5 下简报页文本可滚动、主按钮固定底部；线索板整体可滚动，两行线索卡与底部按钮均可达（截图 10/11） |
 | 深色模式 | 设置 → 外观 → 深色，全界面（HUD/卡片/线索板/证据链图/设置）即时切换；Canvas 证据链图重绘后线条与节点颜色正确；杀进程重启仍是深色（截图 13/16） |
 | 界面重设计 | HUD 四行分区、卡片 16px 圆角、底部操作栏 pill 按钮；浅色/深色两套截图 12/14/15/13/16 |
+| 美术 UI（2026-12 接入） | 4 场景插画 + 2 结局 CG 全屏铺满，图钉/列表两种热点，VN 对话框与记录/隐藏快捷条；浅色与深色、1.5 字号三组实拍（截图 30–36） |
+| 大字号回归 | 1.5 档下 HUD 胶囊不再溢出、图钉标题完整显示（上限 1.15/1.2） |
 
 ---
 

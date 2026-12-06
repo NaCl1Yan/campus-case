@@ -4,9 +4,10 @@ import { Engine } from '../domain/Engine';
 import { GameController } from '../store/GameController';
 import { SlotInfo } from '../store/CaseDb';
 import { HudBar } from '../view/HudBar';
+import { VnBackdrop } from '../view/VnBackdrop';
 import { BriefView } from '../view/BriefView';
 import { HubView, SceneCard } from '../view/HubView';
-import { HotspotItem, SceneView } from '../view/SceneView';
+import { DialogueLogEntry, HotspotItem, SceneView } from '../view/SceneView';
 import { ClueBoardView, ClueCardData } from '../view/ClueBoardView';
 import { RuleEdge } from '../view/ChainGraph';
 import { DeduceView, ProveCard } from '../view/DeduceView';
@@ -43,6 +44,9 @@ struct Index {
   @State sceneId: string = '';
   @State bodyTitle: string = '';
   @State bodyText: string = '';
+  @State bodySeq: number = 0;
+  @State dialogueLogs: DialogueLogEntry[] = [];
+  @State sceneHidden: boolean = false;
   @State toasts: ToastItem[] = [];
   @State progress: number = 0;
   @State stageText: string = '';
@@ -174,6 +178,7 @@ struct Index {
   }
 
   private nav(view: string): void {
+    this.sceneHidden = false;
     this.getUIContext().animateTo({ duration: 160, curve: Curve.EaseIn }, () => {
       this.transitionFlag = false;
     });
@@ -182,6 +187,29 @@ struct Index {
     this.getUIContext().animateTo({ duration: dur, curve: Curve.EaseOut }, () => {
       this.transitionFlag = true;
     });
+  }
+
+  private backdropFx(): string {
+    if (this.view === 'scene') {
+      return this.caseFile().scenes.find((s) => s.id === this.sceneId)?.enterFx ?? 'warm';
+    }
+    if (this.view === 'ending') {
+      const idx = this.caseFile().endings.findIndex((e) => e.id === this.mirror.endingId);
+      return idx === 0 ? 'ending_a' : 'ending_b';
+    }
+    return 'title';
+  }
+
+  private isFrostedView(): boolean {
+    return this.view !== 'brief' && this.view !== 'scene' && this.view !== 'ending';
+  }
+
+  private showHud(): boolean {
+    return !this.sceneHidden && this.view !== 'brief' && this.view !== 'ending';
+  }
+
+  private showBottomDock(): boolean {
+    return this.view === 'hub' || this.view === 'board' || this.view === 'deduce' || this.view === 'judge';
   }
 
   // ---------------------------------------------------------------- 数据组装
@@ -197,7 +225,8 @@ struct Index {
           done += 1;
         }
       });
-      return new SceneCard(scene.id, scene.name, scene.desc, !available, `已查 ${done}/${total}`);
+      return new SceneCard(scene.id, scene.name, scene.desc, !available, `已查 ${done}/${total}`,
+        scene.enterFx ?? 'warm');
     });
   }
 
@@ -214,7 +243,7 @@ struct Index {
       const nodeState: string = Engine.nodeState(state, caseFile, h.nodeId);
       const done = nodeState === NodeState.DONE;
       const hint = node === undefined ? '' : (h.lockedHint ?? '还需要更多现场信息');
-      return new HotspotItem(h.nodeId, title, nodeState, hint, done);
+      return new HotspotItem(h.nodeId, title, nodeState, hint, done, h.x, h.y, h.r ?? 85);
     });
   }
 
@@ -386,6 +415,8 @@ struct Index {
     if (nodeState === NodeState.DONE) {
       this.bodyTitle = node?.title ?? '';
       this.bodyText = node?.body ?? '';
+      this.bodySeq = this.bodySeq + 1;
+      this.appendDialogueLog(node?.sceneId ?? this.sceneId, this.bodyTitle, this.bodyText);
       return;
     }
     const beforeClues = this.mirror.ownedClues.length;
@@ -396,6 +427,8 @@ struct Index {
     }
     this.bodyTitle = node?.title ?? '';
     this.bodyText = node?.body ?? '';
+    this.bodySeq = this.bodySeq + 1;
+    this.appendDialogueLog(node?.sceneId ?? this.sceneId, this.bodyTitle, this.bodyText);
     this.refresh();
     if (this.mirror.ownedClues.length > beforeClues) {
       this.showToast(`获得线索（${this.mirror.ownedClues.length}/${this.controller.clueTotal()}）`);
@@ -404,6 +437,18 @@ struct Index {
       this.showToast('进入验证阶段：去推理工坊');
     }
     await this.controller.autoSave();
+  }
+
+  private appendDialogueLog(sceneId: string, speaker: string, text: string): void {
+    if (speaker.length === 0 || text.length === 0) {
+      return;
+    }
+    const sceneName = this.caseFile().scenes.find((s) => s.id === sceneId)?.name ?? '';
+    const last = this.dialogueLogs.length > 0 ? this.dialogueLogs[this.dialogueLogs.length - 1] : undefined;
+    if (last !== undefined && last.speaker === speaker && last.text === text) {
+      return;
+    }
+    this.dialogueLogs = this.dialogueLogs.concat([new DialogueLogEntry(sceneName, speaker, text)]).slice(-30);
   }
 
   private describeCond(nodeId: string): string {
@@ -468,6 +513,10 @@ struct Index {
 
   private async restartGame(): Promise<void> {
     await this.controller.restart();
+    this.dialogueLogs = [];
+    this.bodyTitle = '';
+    this.bodyText = '';
+    this.sceneHidden = false;
     this.refresh();
     this.nav('brief');
     this.showToast('已重开本局');
@@ -539,6 +588,14 @@ struct Index {
 
   build() {
     Stack({ alignContent: Alignment.Bottom }) {
+      if (this.ready) {
+        VnBackdrop({
+          fx: this.backdropFx(),
+          frosted: this.isFrostedView(),
+          vignette: !this.sceneHidden,
+        })
+      }
+
       Column() {
       if (!this.ready) {
         Column({ space: 10 }) {
@@ -549,30 +606,34 @@ struct Index {
         .height('100%')
         .justifyContent(FlexAlign.Center)
       } else {
-        HudBar({
-          stageText: this.stageText,
-          objective: this.objective,
-          clueText: this.clueText,
-          progress: this.progress,
-          chainBText: this.chainBText,
-          chainAText: this.chainAText,
-          ready: this.readyChip && this.mirror.stage !== Stage.FINISHED,
-          savedText: this.savedText,
-          showBack: this.view === 'scene' || this.view === 'board' ||
-            this.view === 'deduce' || this.view === 'slots' ||
-            this.view === 'gallery' || this.view === 'settings',
-          onBack: () => this.nav('hub'),
-          onBoard: () => this.nav('board'),
-          onSlots: () => {
-            this.openSlots();
-          },
-          onGallery: () => {
-            this.openGallery();
-          },
-          onBrief: () => this.nav('brief'),
-          onSettings: () => this.nav('settings'),
-          onRestart: () => this.askRestart(),
-        })
+        if (this.showHud()) {
+          HudBar({
+            fs: this.fontScale,
+            stageText: this.stageText,
+            objective: this.objective,
+            clueText: this.clueText,
+            progress: this.progress,
+            chainBText: this.chainBText,
+            chainAText: this.chainAText,
+            ready: this.readyChip && this.mirror.stage !== Stage.FINISHED,
+            savedText: this.savedText,
+            floating: !this.isFrostedView(),
+            showBack: this.view === 'scene' || this.view === 'board' ||
+              this.view === 'deduce' || this.view === 'slots' ||
+              this.view === 'gallery' || this.view === 'settings',
+            onBack: () => this.nav('hub'),
+            onBoard: () => this.nav('board'),
+            onSlots: () => {
+              this.openSlots();
+            },
+            onGallery: () => {
+              this.openGallery();
+            },
+            onBrief: () => this.nav('brief'),
+            onSettings: () => this.nav('settings'),
+            onRestart: () => this.askRestart(),
+          })
+        }
 
         Column() {
           if (this.view === 'brief') {
@@ -589,6 +650,13 @@ struct Index {
                 this.acceptCase();
               },
               onEnter: () => this.nav('hub'),
+              onSlots: () => {
+                this.openSlots();
+              },
+              onGallery: () => {
+                this.openGallery();
+              },
+              onSettings: () => this.nav('settings'),
             })
           } else if (this.view === 'hub') {
             HubView({
@@ -602,14 +670,26 @@ struct Index {
           } else if (this.view === 'scene') {
             SceneView({
               fs: this.fontScale,
+              reduceMotion: this.reduceMotion,
               sceneName: this.caseFile().scenes.find((s) => s.id === this.sceneId)?.name ?? '',
               sceneDesc: this.caseFile().scenes.find((s) => s.id === this.sceneId)?.desc ?? '',
-              sceneFx: this.caseFile().scenes.find((s) => s.id === this.sceneId)?.enterFx ?? 'warm',
               hotspots: this.hotspotItems(),
               bodyTitle: this.bodyTitle,
               bodyText: this.bodyText,
+              bodySeq: this.bodySeq,
+              logs: this.dialogueLogs,
               onTap: (nodeId: string) => {
                 this.tapHotspot(nodeId);
+              },
+              onDismissBody: () => {
+                this.bodyTitle = '';
+                this.bodyText = '';
+              },
+              onBackMap: () => this.nav('hub'),
+              onOpenBoard: () => this.nav('board'),
+              onOpenDeduce: () => this.nav('deduce'),
+              onToggleHide: (hidden: boolean) => {
+                this.sceneHidden = hidden;
               },
             })
           } else if (this.view === 'board') {
@@ -660,6 +740,9 @@ struct Index {
               onHome: () => {
                 this.restartGame();
               },
+              onGallery: () => {
+                this.openGallery();
+              },
             })
           } else if (this.view === 'gallery') {
             GalleryView({ fs: this.fontScale, rows: this.galleryRows })
@@ -709,45 +792,49 @@ struct Index {
         .opacity(this.transitionFlag ? 1 : 0.2)
         .animation({ duration: 220, curve: Curve.EaseOut })
 
-        Row({ space: 8 }) {
+        if (this.showBottomDock()) {
+          Row({ space: 8 }) {
             Text('地图')
-              .fontSize(13 * this.fontScale)
-              .fontColor(this.view === 'hub' || this.view === 'brief' ? $r('app.color.on_brand') : $r('app.color.brand_text'))
+              .fontSize(12.5 * this.fontScale)
+              .fontWeight(this.view === 'hub' ? FontWeight.Bold : FontWeight.Medium)
+              .fontColor(this.view === 'hub' ? $r('app.color.on_brand') : $r('app.color.brand_text'))
               .layoutWeight(1)
-              .height(44)
+              .height(42)
               .textAlign(TextAlign.Center)
-              .backgroundColor(this.view === 'hub' || this.view === 'brief' ? $r('app.color.brand_solid') : $r('app.color.chip_bg'))
-              .borderRadius(13)
+              .backgroundColor(this.view === 'hub' ? $r('app.color.brand_solid') : $r('app.color.chip_bg'))
+              .borderRadius(12)
               .onClick(() => this.nav(this.mirror.stage === Stage.PROLOGUE || this.mirror.stage === Stage.ACCEPT ? 'brief' : 'hub'))
             Text('线索板')
-              .fontSize(13 * this.fontScale)
+              .fontSize(12.5 * this.fontScale)
+              .fontWeight(this.view === 'board' ? FontWeight.Bold : FontWeight.Medium)
               .fontColor(this.view === 'board' ? $r('app.color.on_brand') : $r('app.color.brand_text'))
               .layoutWeight(1)
-              .height(44)
+              .height(42)
               .textAlign(TextAlign.Center)
               .backgroundColor(this.view === 'board' ? $r('app.color.brand_solid') : $r('app.color.chip_bg'))
-              .borderRadius(13)
+              .borderRadius(12)
               .onClick(() => this.nav('board'))
             Text('推理')
-              .fontSize(13 * this.fontScale)
+              .fontSize(12.5 * this.fontScale)
+              .fontWeight(this.view === 'deduce' ? FontWeight.Bold : FontWeight.Medium)
               .fontColor(this.view === 'deduce' ? $r('app.color.on_brand') : $r('app.color.brand_text'))
               .layoutWeight(1)
-              .height(44)
+              .height(42)
               .textAlign(TextAlign.Center)
               .backgroundColor(this.view === 'deduce' ? $r('app.color.brand_solid') : $r('app.color.chip_bg'))
-              .borderRadius(13)
+              .borderRadius(12)
               .onClick(() => this.nav('deduce'))
             Text(this.readyChip && this.mirror.stage !== Stage.FINISHED ? '去判断' : '判断')
-              .fontSize(13 * this.fontScale)
-              .fontWeight(FontWeight.Medium)
+              .fontSize(12.5 * this.fontScale)
+              .fontWeight(FontWeight.Bold)
               .fontColor(this.readyChip && this.mirror.stage !== Stage.FINISHED
                 ? $r('app.color.on_brand') : $r('app.color.text_secondary'))
               .layoutWeight(1)
-              .height(44)
+              .height(42)
               .textAlign(TextAlign.Center)
               .backgroundColor(this.readyChip && this.mirror.stage !== Stage.FINISHED
-                ? $r('app.color.brand_solid') : $r('app.color.surface_muted'))
-              .borderRadius(13)
+                ? $r('app.color.accent_sakura') : $r('app.color.surface_muted'))
+              .borderRadius(12)
               .onClick(() => {
                 if (this.readyChip && this.mirror.stage !== Stage.FINISHED) {
                   this.openJudge();
@@ -757,9 +844,10 @@ struct Index {
               })
           }
           .width('100%')
-          .padding({ left: 16, right: 16, top: 10, bottom: 14 })
-          .backgroundColor($r('app.color.surface'))
-          .border({ width: { top: 1 }, color: $r('app.color.border') })
+          .padding({ left: 12, right: 12, top: 8, bottom: 10 })
+          .backgroundColor($r('app.color.vn_hud_bg'))
+          .border({ width: { top: 1 }, color: $r('app.color.vn_box_border') })
+        }
       }
 
       }
@@ -770,18 +858,22 @@ struct Index {
         Column({ space: 6 }) {
           ForEach(this.toasts, (item: ToastItem) => {
             Text(item.text)
-              .fontSize(13 * this.fontScale)
+              .fontSize(12.5 * this.fontScale)
+              .fontWeight(FontWeight.Medium)
               .fontColor($r('app.color.on_toast'))
               .backgroundColor($r('app.color.toast_bg'))
-              .padding({ left: 16, right: 16, top: 9, bottom: 9 })
+              .padding({ left: 16, right: 16, top: 8, bottom: 8 })
               .borderRadius(18)
-              .maxLines(3)
+              .maxLines(2)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .transition(TransitionEffect.OPACITY.animation({ duration: 160 }))
               .onClick(() => this.dismissToast(item.id))
           }, (item: ToastItem) => `${item.id}`)
         }
-        .margin({ bottom: 96 })
+        .position({ x: 0, y: this.showHud() ? 118 : 36 })
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
+        .hitTestBehavior(HitTestMode.Transparent)
       }
     }
     .width('100%')
