@@ -2,7 +2,7 @@
 
 HarmonyOS 单机推理叙事 App《钟楼七点》：场景探索 → 线索收集 → 组合验证 → 最终判断 → 多结局，带线索板、HUD、阶段进度、存档与杀进程恢复。
 
-> **状态**：完整可玩，模拟器实测通过全链路；Hypium 单元测试 22/22、演示流水线 24/24。
+> **状态**：完整可玩，模拟器实测通过全链路；Hypium 单元测试 22/22、演示流水线 25/25。
 > **平台**：HarmonyOS NEXT（ArkTS + ArkUI，API 12+），单 HAP，纯离线、无任何权限声明。
 
 ---
@@ -74,7 +74,7 @@ $hdc = 'D:\huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe'
 | `python tools/validate.py` | 内容完整性 + 42 条判定用例 | 42/42 |
 | `powershell -File tools/build-harmony.ps1` | 主模块 + 测试模块编译 | RESULT: PASS |
 | Hypium（IDE Run 或 `aa test`） | 22 个 `it`：正常 6 / 边界 8 / 异常 8 | 22/22 |
-| `powershell -File tools/e2e.ps1 -Scenario all` | 主线 / 撬锁分支 / 存档三条链路 | 24/24 |
+| `powershell -File tools/e2e.ps1 -Scenario all` | 主线 / 撬锁分支 / 存档三条链路 | 25/25 |
 
 用例逐条清单见 `docs/TestReport.md` §1.1；Hypium 的命令行跑法与三个坑见 `docs/03-编译与单测检查单.md` §2。
 
