@@ -60,6 +60,9 @@ export struct SceneView {
 
   @State shown: string = '';
   @State typing: boolean = false;
+  /** 正文按空行拆页：一页一段，点击推进到下一页。 */
+  @State pages: string[] = [];
+  @State pageIndex: number = 0;
   @State hideUi: boolean = false;
   @State listMode: boolean = false;
   @State showLog: boolean = false;
@@ -105,7 +108,24 @@ export struct SceneView {
       this.hideUi = false;
       this.onToggleHide(false);
     }
+    this.pages = this.bodyText.split('\n\n')
+      .map((s: string) => s.trim())
+      .filter((s: string) => s.length > 0);
+    this.pageIndex = 0;
     this.startTypewriter();
+  }
+
+  /** 当前页的完整文本（没有分页时退回整段）。 */
+  private currentPage(): string {
+    if (this.pages.length === 0) {
+      return this.bodyText;
+    }
+    const idx = Math.min(this.pageIndex, this.pages.length - 1);
+    return this.pages[idx];
+  }
+
+  private hasNextPage(): boolean {
+    return this.pageIndex < this.pages.length - 1;
   }
 
   private clearTypewriter(): void {
@@ -117,7 +137,7 @@ export struct SceneView {
 
   private startTypewriter(): void {
     this.clearTypewriter();
-    const full = this.bodyText;
+    const full = this.currentPage();
     this.shown = '';
     if (full.length === 0) {
       this.typing = false;
@@ -145,11 +165,16 @@ export struct SceneView {
   private handleDialogueTap(): void {
     if (this.typing) {
       this.clearTypewriter();
-      this.shown = this.bodyText;
+      this.shown = this.currentPage();
       this.typing = false;
-    } else {
-      this.onDismissBody();
+      return;
     }
+    if (this.hasNextPage()) {
+      this.pageIndex++;
+      this.startTypewriter();
+      return;
+    }
+    this.onDismissBody();
   }
 
   private setHide(hidden: boolean): void {
@@ -506,7 +531,7 @@ export struct SceneView {
                 .align(Alignment.TopStart)
 
                 Row() {
-                  Text(this.typing ? '轻触框体跳过打字' : '轻触收起 · 框内可滑动看全文')
+                  Text(this.typing ? '轻触跳过打字' : (this.hasNextPage() ? `轻触继续（${this.pageIndex + 1}/${this.pages.length}）` : '轻触收起 · 框内可滑动看全文'))
                     .fontSize(10 * this.fs)
                     .fontColor($r('app.color.text_tertiary'))
                   Blank()
