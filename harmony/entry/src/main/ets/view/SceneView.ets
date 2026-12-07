@@ -501,12 +501,12 @@ export struct SceneView {
                     .fontColor($r('app.color.text_primary'))
                     .width('100%')
                 }
-                .constraintSize({ minHeight: 72, maxHeight: 140 })
+                .constraintSize({ minHeight: 72, maxHeight: 236 })
                 .scrollBar(BarState.Off)
                 .align(Alignment.TopStart)
 
                 Row() {
-                  Text(this.typing ? '轻触框体跳过打字' : '轻触框体收起 · 或继续点选坐标热点')
+                  Text(this.typing ? '轻触框体跳过打字' : '轻触收起 · 框内可滑动看全文')
                     .fontSize(10 * this.fs)
                     .fontColor($r('app.color.text_tertiary'))
                   Blank()

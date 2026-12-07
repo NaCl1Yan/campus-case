@@ -67,6 +67,12 @@ export struct ClueBoardView {
     this.selected = this.selected.concat([id]);
   }
 
+  /** 线索网格高度：3 列，按行数算死，交给外层 Scroll 滚动，避免被压扁裁切。 */
+  private gridHeight(): number {
+    const rows = Math.ceil(this.cards.length / 3);
+    return rows * 78 + Math.max(0, rows - 1) * 6;
+  }
+
   private inspectedCard(): ClueCardData | undefined {
     const target = this.selected.length > 0 ? this.selected[this.selected.length - 1] : this.inspectedId;
     return this.cards.find((c: ClueCardData) => c.id === target && c.owned);
@@ -111,6 +117,8 @@ export struct ClueBoardView {
       }
       .width('100%')
 
+      Scroll() {
+        Column({ space: 8 }) {
       ChainGraph({
         edges: this.edges,
         chainBIds: this.chainBIds,
@@ -118,63 +126,6 @@ export struct ClueBoardView {
         themeKey: this.themeKey,
         fs: this.fs,
       })
-
-      // 线索详情预览条 / 错误提示 / 已成立结论
-      if (this.message.length > 0) {
-        Text(this.message)
-          .fontSize(11.5 * this.fs)
-          .fontColor($r('app.color.danger_text'))
-          .width('100%')
-          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-          .backgroundColor($r('app.color.accent_sakura_soft'))
-          .borderRadius(10)
-      } else if (this.inspectedCard() !== undefined) {
-        Column({ space: 3 }) {
-          Row({ space: 6 }) {
-            Text(this.inspectedCard()?.typeLabel ?? '')
-              .fontSize(9.5 * this.fs)
-              .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.on_brand'))
-              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-              .backgroundColor($r('app.color.accent_cyan'))
-              .borderRadius(6)
-            Text(this.inspectedCard()?.name ?? '')
-              .fontSize(12 * this.fs)
-              .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.text_primary'))
-          }
-          Text(this.inspectedCard()?.desc ?? '')
-            .fontSize(11.5 * this.fs)
-            .lineHeight(17 * this.fs)
-            .fontColor($r('app.color.text_body'))
-        }
-        .width('100%')
-        .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-        .backgroundColor($r('app.color.vn_box_bg'))
-        .borderRadius(12)
-        .border({ width: 1, color: $r('app.color.vn_box_border') })
-        .alignItems(HorizontalAlign.Start)
-      }
-
-      if (this.conclusions.length > 0) {
-        Column({ space: 3 }) {
-          Text('✦ 已成立结论')
-            .fontSize(11 * this.fs)
-            .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.success_text'))
-          ForEach(this.conclusions, (text: string, index: number) => {
-            Text(`${index + 1}. ${text}`)
-              .fontSize(11 * this.fs)
-              .lineHeight(17 * this.fs)
-              .fontColor($r('app.color.text_body'))
-          }, (text: string, index: number) => `${index}:${text}`)
-        }
-        .width('100%')
-        .padding({ left: 10, right: 10, top: 7, bottom: 7 })
-        .backgroundColor($r('app.color.success_soft'))
-        .borderRadius(12)
-        .alignItems(HorizontalAlign.Start)
-      }
 
       Grid() {
         ForEach(this.cards, (card: ClueCardData) => {
@@ -219,8 +170,8 @@ export struct ClueBoardView {
               }
             }
             .width('100%')
-            .height(86)
-            .padding(8)
+            .height(78)
+            .padding(7)
             .justifyContent(FlexAlign.SpaceBetween)
             .backgroundColor(card.owned ? $r('app.color.vn_box_bg') : $r('app.color.surface_muted'))
             .borderRadius(14)
@@ -240,11 +191,88 @@ export struct ClueBoardView {
         }, (card: ClueCardData) => `${card.id}:${card.owned}:${card.linked}:${this.isSelected(card.id)}`)
       }
       .columnsTemplate('1fr 1fr 1fr')
-      .rowsGap(8)
+      .rowsGap(6)
       .columnsGap(8)
-      .layoutWeight(1)
+      .height(this.gridHeight())
       .width('100%')
       .translate({ x: this.shakeOffset })
+
+      if (this.conclusions.length > 0) {
+        Column({ space: 3 }) {
+          Text('✦ 已成立结论')
+            .fontSize(11 * this.fs)
+            .fontWeight(FontWeight.Bold)
+            .fontColor($r('app.color.success_text'))
+          Scroll() {
+            Column({ space: 2 }) {
+              ForEach(this.conclusions, (text: string, index: number) => {
+                Text(`${index + 1}. ${text}`)
+                  .fontSize(11 * this.fs)
+                  .lineHeight(17 * this.fs)
+                  .fontColor($r('app.color.text_body'))
+                  .width('100%')
+              }, (text: string, index: number) => `${index}:${text}`)
+            }
+            .width('100%')
+          }
+          .constraintSize({ maxHeight: 72 * this.fs })
+          .scrollBar(BarState.Off)
+          .width('100%')
+        }
+        .width('100%')
+        .padding({ left: 10, right: 10, top: 7, bottom: 7 })
+        .backgroundColor($r('app.color.success_soft'))
+        .borderRadius(12)
+        .alignItems(HorizontalAlign.Start)
+      }
+
+
+        }
+        .width('100%')
+      }
+      .layoutWeight(1)
+      .width('100%')
+      .scrollBar(BarState.Off)
+      .align(Alignment.Top)
+
+      // 线索详情预览条 / 错误提示 / 已成立结论
+      if (this.message.length > 0) {
+        Text(this.message)
+          .fontSize(11.5 * this.fs)
+          .fontColor($r('app.color.danger_text'))
+          .width('100%')
+          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+          .backgroundColor($r('app.color.accent_sakura_soft'))
+          .borderRadius(10)
+      } else if (this.inspectedCard() !== undefined) {
+        Column({ space: 3 }) {
+          Row({ space: 6 }) {
+            Text(this.inspectedCard()?.typeLabel ?? '')
+              .fontSize(9.5 * this.fs)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.on_brand'))
+              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+              .backgroundColor($r('app.color.accent_cyan'))
+              .borderRadius(6)
+            Text(this.inspectedCard()?.name ?? '')
+              .fontSize(12 * this.fs)
+              .fontWeight(FontWeight.Bold)
+              .fontColor($r('app.color.text_primary'))
+          }
+          Text(this.inspectedCard()?.desc ?? '')
+            .fontSize(11.5 * this.fs)
+            .lineHeight(17 * this.fs)
+            .fontColor($r('app.color.text_body'))
+            .maxLines(3)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+        }
+        .width('100%')
+        .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+        .backgroundColor($r('app.color.vn_box_bg'))
+        .borderRadius(12)
+        .border({ width: 1, color: $r('app.color.vn_box_border') })
+        .alignItems(HorizontalAlign.Start)
+      }
 
       Row({ space: 8 }) {
         Text(this.selected.length === 2 ? '✦ 连线验证' : `连线 (${this.selected.length}/2)`)
