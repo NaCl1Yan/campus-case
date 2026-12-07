@@ -51,7 +51,7 @@ $hdc = 'D:\huawei\DevEco Studio\sdk\default\openharmony\toolchains\hdc.exe'
 ## 4. 截图与录屏
 
 真实设备录制（`tools/device-capture.sh` 逐帧抓取 + `tools/make-demo-gif.py` 合成）：
-启动 → 接案 → 三处取证 → 线索板连线 → 两关验证 → 判断 → 《七点钟声》→ 收集册。
+启动 → 接案 → 四个场景取证 → 线索板连线与结论（新版 VN 界面）。
 
 ![演示录屏](docs/demo/demo.gif)
 
