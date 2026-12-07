@@ -118,7 +118,7 @@ Canvas（`ChainGraph`、`VnBackdrop`）用 `resourceManager.getColorSync()` 解�
 
 | 想做什么 | 改哪里 |
 | --- | --- |
-| 加场景 / 线索 / 节点 / 结局 | `shared/case/campus_001.json`（先看 `docs/02` 的 schema 与规模约束）→ `sync-case` → `validate` |
+| 加场景 / 线索 / 节点 / 结局 | `shared/case/campus_001.json`（先看 `docs/02` 的 schema 与规模约束）→ `sync-case` → `validate`；批量扩写按 `docs/06` 的槽位表 + `docs/templates/expansion.slots.json` 填 |
 | 加一条判定用例 | `shared/fixtures/*.json` → `gen_fixtures_ets.py` → `validate` |
 | 改判定规则 | `domain/Engine.ets` + `shared/fixtures` + `docs/01` 对应 FR |
 | 加页面 | `view/XxxView.ets` + `pages/Index.ets` 的路由分支与 `nav()` 白名单 |

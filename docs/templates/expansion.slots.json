@@ -1,0 +1,186 @@
+{
+  "_说明": "把 <填写：…> 换成正文即可；不要改 id、不要删字段、不要新增结尾以外的结构。字段形状见 docs/06-剧情扩写框架.md §6。",
+  "contentVersion": 2,
+  "scenes": [
+    {
+      "id": "S5",
+      "name": "学生会档案室",
+      "desc": "<填写：一句话空间描写，30–60 字，写出光线/气味/可见的物件>",
+      "unlockCond": { "allClues": ["C2"] },
+      "enterFx": "warm",
+      "hotspots": [
+        { "id": "H5_1", "nodeId": "N13", "x": 480, "y": 520, "r": 85, "lockedHint": "<填写：还没拿到授权时的提示，12–24 字>" },
+        { "id": "H5_2", "nodeId": "N14", "x": 300, "y": 400, "r": 80, "lockedHint": "<填写：需要先看借用登记>" },
+        { "id": "H5_3", "nodeId": "N15", "x": 720, "y": 560, "r": 80, "lockedHint": "<填写：抽屉锁着，先找钥匙线索>" }
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "校门保安室",
+      "desc": "<填写：30–60 字，写出门禁屏、登记本、暖气或夜风>",
+      "unlockCond": { "allClues": ["C1"] },
+      "enterFx": "cold",
+      "hotspots": [
+        { "id": "H6_1", "nodeId": "N16", "x": 460, "y": 480, "r": 85, "lockedHint": "<填写：先确认钥匙卡的事>" },
+        { "id": "H6_2", "nodeId": "N17", "x": 300, "y": 620, "r": 80, "lockedHint": "<填写：需要先看门禁记录>" },
+        { "id": "H6_3", "nodeId": "N18", "x": 740, "y": 400, "r": 80, "lockedHint": "<填写：申请单压在桌角，先看晚归登记>" }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N13",
+      "sceneId": "S5",
+      "title": "<填写：借用登记簿>",
+      "body": "<填写：90–160 字，发现 21:10 的签名与器材室登记不一致>",
+      "unlockCond": { "allClues": ["C2"] },
+      "effect": { "grantClues": ["C7"], "setFlags": [["archiveOpened", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N14",
+      "sceneId": "S5",
+      "title": "<填写：校庆筹备会记录>",
+      "body": "<填写：90–160 字，记录里第 7 个节目被人划掉>",
+      "unlockCond": { "allClues": ["C7"] },
+      "effect": { "grantClues": ["C8"], "setFlags": [["minutesRead", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N15",
+      "sceneId": "S5",
+      "title": "<填写：上锁的抽屉>",
+      "body": "<填写：90–160 字，抽屉里只有空钥匙牌，备用钥匙不在>",
+      "unlockCond": { "allClues": ["C8"] },
+      "effect": { "grantClues": ["C9"], "setFlags": [["drawerOpen", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N16",
+      "sceneId": "S6",
+      "title": "<填写：门禁刷卡日志>",
+      "body": "<填写：90–160 字，21:30 的第二次刷卡不是陈墨的卡>",
+      "unlockCond": { "allClues": ["C1"] },
+      "effect": { "grantClues": ["C10"], "setFlags": [["gateLogRead", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N17",
+      "sceneId": "S6",
+      "title": "<填写：晚归登记本>",
+      "body": "<填写：90–160 字，登记上的签名笔迹与苏晚不符>",
+      "unlockCond": { "allClues": ["C10"] },
+      "effect": { "grantClues": ["C11"], "setFlags": [["nightLogRead", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N18",
+      "sceneId": "S6",
+      "title": "<填写：监控回看申请单>",
+      "body": "<填写：90–160 字，21:28–21:34 的片段缺失，理由写「设备故障」>",
+      "unlockCond": { "allClues": ["C11"] },
+      "effect": { "grantClues": ["C12"], "setFlags": [["cctvGapFound", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N19",
+      "sceneId": "S1",
+      "title": "<填写：旧报纸上的校庆旧闻>",
+      "body": "<填写：90–160 字，补陈墨与苏晚的旧关系，不剧透>",
+      "unlockCond": { "allClues": ["C2"] },
+      "effect": { "setFlags": [["oldNewsRead", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N20",
+      "sceneId": "S2",
+      "title": "<填写：窗台上的脚印>",
+      "body": "<填写：90–160 字，支线；只有拿到 timelineLocked 才能调查>",
+      "unlockCond": { "allFlags": ["timelineLocked"] },
+      "effect": { "setFlags": [["footprintSeen", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N21",
+      "sceneId": "S3",
+      "title": "<填写：调音台的备份卡>",
+      "body": "<填写：90–160 字，备份卡里有一段更完整的录音>",
+      "unlockCond": { "allClues": ["C3"] },
+      "effect": { "setFlags": [["backupFound", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N22",
+      "sceneId": "S3",
+      "title": "<填写：21:35 的第二条群消息>",
+      "body": "<填写：90–160 字，群里有人撤回了消息>",
+      "unlockCond": { "allClues": ["C4"] },
+      "effect": { "setFlags": [["secondMsgSeen", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N23",
+      "sceneId": "S3",
+      "title": "<填写：节目单原始版本>",
+      "body": "<填写：90–160 字，与 C6 对照，第 7 个节目原本在列>",
+      "unlockCond": { "allFlags": ["secondMsgSeen"] },
+      "effect": { "setFlags": [["originalListSeen", true]] },
+      "repeatable": false
+    },
+    {
+      "id": "N24",
+      "sceneId": "S4",
+      "title": "<填写：暗格里的合播稿>",
+      "body": "<填写：90–160 字，结局前的情绪节点，两人名字并排>",
+      "unlockCond": { "allClues": ["C3"] },
+      "effect": { "setFlags": [["duetScriptSeen", true]] },
+      "repeatable": false
+    }
+  ],
+  "clues": [
+    { "id": "C7", "name": "器材借用登记", "type": "PHYSICAL", "chainId": "CH-B", "desc": "<填写：40–80 字，21:10 的签名与 N03 不一致>", "hintWhenMissing": "<填写：去档案室看借用记录>" },
+    { "id": "C8", "name": "会议记录上的删改", "type": "PHYSICAL", "chainId": "CH-B", "desc": "<填写：40–80 字，第 7 个节目被划掉>", "hintWhenMissing": "<填写：找筹备会记录>" },
+    { "id": "C9", "name": "备用钥匙的去向", "type": "PHYSICAL", "chainId": "CH-B", "desc": "<填写：40–80 字，抽屉里只有空钥匙牌>", "hintWhenMissing": "<填写：档案室的抽屉>" },
+    { "id": "C10", "name": "21:30 的第二次刷卡", "type": "TESTIMONY", "chainId": "CH-A", "desc": "<填写：40–80 字，卡号属于学生会>", "hintWhenMissing": "<填写：保安室门禁屏>" },
+    { "id": "C11", "name": "晚归登记上的代签", "type": "TESTIMONY", "chainId": "CH-A", "desc": "<填写：40–80 字，笔迹与苏晚不符>", "hintWhenMissing": "<填写：保安室登记本>" },
+    { "id": "C12", "name": "被删掉的一段监控", "type": "PHYSICAL", "chainId": "CH-A", "desc": "<填写：40–80 字，21:28–21:34 缺失>", "hintWhenMissing": "<填写：监控回看申请单>" }
+  ],
+  "rules": [
+    { "id": "R4", "inputs": ["C3", "C7"], "chainId": "CH-B", "grantsFlag": "link.b3", "conclusion": "<填写：30–60 字，剪录音与借用时间的矛盾>" },
+    { "id": "R5", "inputs": ["C8", "C9"], "chainId": "CH-B", "grantsFlag": "link.b4", "conclusion": "<填写：30–60 字，删改记录的人拿着备用钥匙>" },
+    { "id": "R6", "inputs": ["C10", "C11"], "chainId": "CH-A", "grantsFlag": "link.b5", "conclusion": "<填写：30–60 字，第二次刷卡的不是陈墨>" }
+  ],
+  "proveStages": [
+    {
+      "id": "P3",
+      "question": "21:30 之后，谁还留在广播站？",
+      "slots": 2,
+      "poolCond": { "anyClues": ["C7", "C8", "C10", "C11"] },
+      "answer": ["C10", "C11"],
+      "onPass": { "setFlags": [["timelineLocked", true]] },
+      "hints": ["<填写：先看刷卡记录>", "<填写：再看登记本上的签名>", "<填写：两份材料对得上吗>"]
+    }
+  ],
+  "chainsPatch": [
+    { "id": "CH-B", "name": "行动线", "clueIds": ["C1", "C2", "C3", "C7", "C8", "C9"], "ruleFlagIds": ["link.b1", "link.b2", "link.b3", "link.b4"], "passFlagId": "proofB" },
+    { "id": "CH-A", "name": "动机线", "clueIds": ["C4", "C5", "C6", "C10", "C11", "C12"], "ruleFlagIds": ["link.a1", "link.b5"], "passFlagId": "proofA" }
+  ],
+  "briefPatch": {
+    "objectives": [
+      "<填写：保留原目标 1，改写为更具体的问法>",
+      "<填写：保留原目标 2>",
+      "<填写：保留原目标 3>",
+      "<填写：新增目标：查清备用钥匙与第二次刷卡的关系>"
+    ],
+    "timeline": [
+      { "time": "20:55", "text": "<填写：沿用原文>" },
+      { "time": "21:00", "text": "<填写：新增，母带入库后的空档>" },
+      { "time": "21:10", "text": "<填写：沿用原文>" },
+      { "time": "21:20", "text": "<填写：新增，档案室有人借走东西>" },
+      { "time": "21:30", "text": "<填写：沿用原文>" },
+      { "time": "21:40", "text": "<填写：沿用原文>" },
+      { "time": "21:55", "text": "<填写：沿用原文>" },
+      { "time": "22:05", "text": "<填写：新增，监控回看申请被提交>" }
+    ]
+  }
+}
